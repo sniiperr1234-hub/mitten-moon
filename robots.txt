@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://sniiperr1234-hub.github.io/mitten-moon/sitemap.xml
