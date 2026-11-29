@@ -1,0 +1,142 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Seamless Pattern Maker</title>
+<meta name="description" content="Free seamless pattern maker in your browser: pick motifs, palette and layout, see the repeat live and download a tileable PNG. Nothing is uploaded.">
+<style>
+:root{--bg:#f7f0e6;--ink:#3f2f25;--acc:#9c4a2b;--card:#fffdf8;--line:#e3d5c2;--muted:#6f5d50}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1f1b18;--ink:#efe6da;--acc:#e3a07e;--card:#2a2420;--line:#43382f;--muted:#b9a99a}}
+:root[data-theme="dark"]{--bg:#1f1b18;--ink:#efe6da;--acc:#e3a07e;--card:#2a2420;--line:#43382f;--muted:#b9a99a}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,-apple-system,"Segoe UI",sans-serif}
+.wrap{max-width:1100px;margin:0 auto;padding:16px}h1{color:var(--acc);margin:.2em 0;font-size:1.8em}
+.grid{display:grid;grid-template-columns:320px 1fr;gap:16px}@media (max-width:820px){.grid{grid-template-columns:1fr}}
+.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin-bottom:16px}
+label{display:block;font-weight:600;margin:.7em 0 .25em}select,input[type=range]{width:100%}
+select{padding:8px;border-radius:8px;border:1px solid var(--line);background:var(--card);color:var(--ink);font:inherit}
+.chips{display:flex;flex-wrap:wrap;gap:6px}.chip{border:1px solid var(--line);background:var(--bg);color:var(--ink);border-radius:999px;padding:5px 11px;cursor:pointer;font:inherit;font-size:.92em}
+.chip[aria-pressed="true"]{background:var(--acc);color:#fff;border-color:var(--acc)}
+.sw{display:flex;gap:6px;margin-top:6px}.sw span{width:28px;height:28px;border-radius:6px;border:1px solid var(--line)}
+.sw input[type=color]{width:34px;height:30px;border:1px solid var(--line);border-radius:6px;padding:0;background:none}
+button.main{background:var(--acc);color:#fff;border:0;border-radius:8px;padding:10px 14px;font:inherit;font-weight:600;cursor:pointer;margin:6px 6px 0 0}
+button.sec{background:transparent;color:var(--acc);border:1px solid var(--acc);border-radius:8px;padding:9px 13px;font:inherit;cursor:pointer;margin:6px 6px 0 0}
+#preview{width:100%;aspect-ratio:1/1;border-radius:10px;border:1px solid var(--line);background-repeat:repeat}
+small,.muted{color:var(--muted)}a{color:var(--acc)}.pro{font-size:.8em;background:var(--acc);color:#fff;border-radius:4px;padding:1px 6px;margin-left:4px}
+.row{display:flex;gap:12px;align-items:center;flex-wrap:wrap}
+</style></head><body><div class="wrap">
+<h1>Seamless Pattern Maker</h1>
+<p class="muted">Pick motifs, a palette and a layout. The preview repeats your tile endlessly, so you see the real repeat. Everything runs in your browser; nothing is uploaded.</p>
+<div class="grid">
+<div>
+ <div class="box">
+  <label>Motifs <small>(pick 1–3)</small></label>
+  <div class="chips" id="motifs"></div>
+  <label>Or a fill pattern</label>
+  <div class="chips" id="fills"></div>
+  <label for="pal">Palette</label>
+  <select id="pal"></select>
+  <div class="sw" id="sw"></div>
+  <label for="layout">Layout</label>
+  <select id="layout"><option value="scatter">Tossed (random, no direction)</option><option value="halfdrop">Half-drop grid</option><option value="grid">Straight grid</option></select>
+  <label for="dens">Density</label><input id="dens" type="range" min="4" max="60" value="22">
+  <label for="size">Motif size</label><input id="size" type="range" min="10" max="70" value="34">
+  <label for="rot">Rotation</label><input id="rot" type="range" min="0" max="180" value="30">
+  <div class="row"><button class="sec" id="shuffle" type="button">New arrangement</button><button class="sec" id="surprise" type="button">Surprise me</button></div>
+ </div>
+</div>
+<div>
+ <div class="box"><div id="preview" role="img" aria-label="Pattern preview"></div>
+  <div class="row" style="margin-top:8px"><label style="margin:0">Preview scale</label><input id="zoom" type="range" min="80" max="400" value="200" style="max-width:220px"></div>
+ </div>
+ <div class="box" id="export"></div>
+ <div class="box" id="about"></div>
+</div></div>
+<p><small>Mitten Moon Studio · patterns are drawn as simple vector shapes by this page's code (written with an AI assistant). What you make with it is yours to use.</small></p>
+</div>
+<script>
+const PRO = false;
+const W = 600;
+const PALETTES = {
+ "Boho neutral": ["#F7F0E6","#C2703D","#A3AE8F","#D4A24C","#E8C2B0"],
+ "Terracotta & sage": ["#EFE4D2","#9C4A2B","#66704F","#D9A38A","#E6D2B5"],
+ "Cozy Christmas": ["#F4EBDD","#B3262E","#2F5D50","#D9A441","#22344A"],
+ "Pastel nursery": ["#FDF6F0","#F2B8C6","#A7D3D8","#F6D58E","#C9B6E4"],
+ "Ocean": ["#EAF4F4","#1F5F8B","#5FA8D3","#F4A261","#264653"],
+ "Midnight": ["#1E2433","#E9C46A","#F4F1DE","#81B29A","#E07A5F"],
+ "Spring garden": ["#FBFAF3","#6A994E","#F28482","#F6BD60","#84A59D"],
+ "Monochrome": ["#FFFFFF","#222222","#777777","#BBBBBB","#444444"]
+};
+const f1 = n => n.toFixed(1);
+const MOTIFS = {
+ dots:(x,y,s,c)=>`<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(s*0.4)}" fill="${c}"/>`,
+ hearts:(x,y,s,c,r)=>`<g transform="translate(${f1(x)},${f1(y)}) rotate(${f1(r)}) scale(${f1(s/40)})"><path d="M0,14 C-44,-14 -18,-40 0,-18 C18,-40 44,-14 0,14Z" fill="${c}"/></g>`,
+ stars:(x,y,s,c,r)=>{let p=[];for(let i=0;i<10;i++){const rr=i%2?s*0.22:s*0.5,a=(r-90+i*36)*Math.PI/180;p.push(f1(x+Math.cos(a)*rr)+","+f1(y+Math.sin(a)*rr))}return `<polygon points="${p.join(" ")}" fill="${c}"/>`},
+ rainbows:(x,y,s,c,r,i,pal)=>{let o=`<g transform="rotate(${f1(r/4)} ${f1(x)} ${f1(y)})">`;const cols=[pal[1],pal[4]||pal[2],pal[3],pal[2]];const sw=s*0.22;for(let k=0;k<4;k++){const rr=s*0.9-k*sw;if(rr<sw*0.6)break;o+=`<path d="M${f1(x-rr)},${f1(y+s*0.3)} A${f1(rr)},${f1(rr)} 0 0 1 ${f1(x+rr)},${f1(y+s*0.3)}" stroke="${cols[(k+i)%4]}" stroke-width="${f1(sw*0.85)}" fill="none"/>`}return o+"</g>"},
+ suns:(x,y,s,c)=>{let d="";for(let i=0;i<12;i++){const a=i*Math.PI/6;d+=`M${f1(x+Math.cos(a)*s*0.48)},${f1(y+Math.sin(a)*s*0.48)}L${f1(x+Math.cos(a)*s*0.7)},${f1(y+Math.sin(a)*s*0.7)}`}return `<circle cx="${f1(x)}" cy="${f1(y)}" r="${f1(s*0.34)}" fill="${c}"/><path d="${d}" stroke="${c}" stroke-width="${f1(s*0.08)}" stroke-linecap="round"/>`},
+ leaves:(x,y,s,c,r)=>`<g transform="translate(${f1(x)},${f1(y)}) rotate(${f1(r*2)})"><path d="M0,${f1(-s*0.6)} C${f1(s*0.36)},${f1(-s*0.24)} ${f1(s*0.36)},${f1(s*0.24)} 0,${f1(s*0.6)} C${f1(-s*0.36)},${f1(s*0.24)} ${f1(-s*0.36)},${f1(-s*0.24)} 0,${f1(-s*0.6)}Z" fill="${c}"/></g>`,
+ daisies:(x,y,s,c,r,i,pal)=>{let o=`<g transform="translate(${f1(x)},${f1(y)}) rotate(${f1(r)})">`;for(let k=0;k<8;k++)o+=`<ellipse cx="0" cy="${f1(-s*0.3)}" rx="${f1(s*0.12)}" ry="${f1(s*0.24)}" fill="${c}" transform="rotate(${k*45})"/>`;return o+`<circle r="${f1(s*0.15)}" fill="${pal[3]}"/></g>`},
+ moons:(x,y,s,c,r)=>`<g transform="translate(${f1(x)},${f1(y)}) rotate(${f1(r)})"><path d="M0,${f1(-s*0.45)} A${f1(s*0.45)},${f1(s*0.45)} 0 1 0 0,${f1(s*0.45)} A${f1(s*0.34)},${f1(s*0.45)} 0 1 1 0,${f1(-s*0.45)}Z" fill="${c}"/></g>`,
+ snowflakes:(x,y,s,c,r)=>{let d="";for(let i=0;i<6;i++){const a=(r+i*60)*Math.PI/180,ca=Math.cos(a),sa=Math.sin(a);d+=`M${f1(x)},${f1(y)}L${f1(x+ca*s*0.5)},${f1(y+sa*s*0.5)}`;for(const t of [0.3,0.42])for(const sd of [-1,1]){const b=a+sd*0.8;d+=`M${f1(x+ca*s*t)},${f1(y+sa*s*t)}L${f1(x+ca*s*t+Math.cos(b)*s*0.14)},${f1(y+sa*s*t+Math.sin(b)*s*0.14)}`}}return `<path d="${d}" stroke="${c}" stroke-width="${f1(Math.max(2,s*0.06))}" stroke-linecap="round" fill="none"/>`},
+ triangles:(x,y,s,c,r)=>`<g transform="translate(${f1(x)},${f1(y)}) rotate(${f1(r)})"><polygon points="0,${f1(-s*0.42)} ${f1(s*0.4)},${f1(s*0.3)} ${f1(-s*0.4)},${f1(s*0.3)}" fill="${c}"/></g>`,
+ squiggles:(x,y,s,c,r)=>`<g transform="translate(${f1(x)},${f1(y)}) rotate(${f1(r)})"><path d="M${f1(-s*0.5)},0 q${f1(s*0.125)},${f1(-s*0.25)} ${f1(s*0.25)},0 t${f1(s*0.25)},0 t${f1(s*0.25)},0 t${f1(s*0.25)},0" stroke="${c}" stroke-width="${f1(s*0.1)}" fill="none" stroke-linecap="round"/></g>`,
+ crosses:(x,y,s,c,r)=>`<g transform="translate(${f1(x)},${f1(y)}) rotate(${f1(r/3)})"><path d="M${f1(-s*0.3)},0H${f1(s*0.3)}M0,${f1(-s*0.3)}V${f1(s*0.3)}" stroke="${c}" stroke-width="${f1(s*0.1)}" stroke-linecap="round"/></g>`
+};
+const FILLS = {
+ "checker":(p,n)=>{const s=W/n;let b="";for(let i=0;i<n;i++)for(let j=0;j<n;j++)if((i+j)%2)b+=`<rect x="${f1(i*s)}" y="${f1(j*s)}" width="${f1(s)}" height="${f1(s)}" fill="${p[1]}"/>`;return b},
+ "gingham":(p,n)=>{const s=W/n;let b="";for(let i=0;i<n;i+=2){b+=`<rect x="${f1(i*s)}" y="0" width="${f1(s)}" height="${W}" fill="${p[1]}" opacity="0.5"/><rect x="0" y="${f1(i*s)}" width="${W}" height="${f1(s)}" fill="${p[1]}" opacity="0.5"/>`}return b},
+ "stripes":(p,n)=>{const s=W/n;let b="";for(let i=0;i<n;i++)b+=`<rect x="${f1(i*s)}" y="0" width="${f1(s*0.45)}" height="${W}" fill="${p[1+i%3]}"/>`;return b},
+ "waves":(p,n)=>{const s=W/n;let b="";for(let j=0;j<n;j++)for(const dy of [-W,0,W]){let pts=[];for(let x=-10;x<=W+10;x+=5)pts.push(f1(x)+","+f1(j*s+s/2+dy+s*0.18*Math.sin(2*Math.PI*3*x/W)));b+=`<polyline points="${pts.join(" ")}" stroke="${p[1+j%3]}" stroke-width="${f1(s*0.16)}" fill="none" stroke-linecap="round"/>`}return b},
+ "wavy checker":(p,n)=>{const s=W/n,amp=s*0.16,st=20;const px=(x,y)=>[x+amp*Math.sin(4*Math.PI*y/W),y+amp*Math.sin(4*Math.PI*x/W)];let b="";for(let i=0;i<n;i++)for(let j=0;j<n;j++){if((i+j)%2==0)continue;let pts=[];const x0=i*s,y0=j*s;for(let k=0;k<st;k++)pts.push(px(x0+s*k/st,y0));for(let k=0;k<st;k++)pts.push(px(x0+s,y0+s*k/st));for(let k=0;k<st;k++)pts.push(px(x0+s-s*k/st,y0+s));for(let k=0;k<st;k++)pts.push(px(x0,y0+s-s*k/st));const d="M"+pts.map(q=>f1(q[0])+","+f1(q[1])).join("L")+"Z";for(const dx of [-W,0,W])for(const dy of [-W,0,W])b+=`<path transform="translate(${dx},${dy})" d="${d}" fill="${p[1]}"/>`}return b}
+};
+const st = {motifs:["rainbows"], fill:null, pal:"Boho neutral", colors:PALETTES["Boho neutral"].slice(), seed:7};
+function rng(seed){let a=seed>>>0;return()=>{a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+function points(layout, n, seed){
+ const r=rng(seed), pts=[];
+ if(layout==="scatter"){const md=W/Math.sqrt(n)*0.75;let tries=0;while(pts.length<n&&tries<20000){tries++;const x=r()*W,y=r()*W;let ok=true;for(const q of pts){const dx=Math.min(Math.abs(q[0]-x),W-Math.abs(q[0]-x)),dy=Math.min(Math.abs(q[1]-y),W-Math.abs(q[1]-y));if(dx*dx+dy*dy<md*md){ok=false;break}}if(ok)pts.push([x,y])}}
+ else{const k=Math.max(2,Math.round(Math.sqrt(n)));const s=W/k;for(let j=0;j<k;j++)for(let i=0;i<k;i++){let x=i*s+s/2,y=j*s+s/2;if(layout==="halfdrop"&&i%2)y+=s/2;pts.push([x%W,y%W])}}
+ return pts;
+}
+function build(){
+ const p=st.colors, n=+dens.value, s=+size.value, rot=+rot_.value;
+ let body="";
+ if(st.fill){const even=["checker","gingham","wavy checker"].includes(st.fill);body=FILLS[st.fill](p, even?Math.max(2,Math.round(n/8))*2:Math.max(1,Math.round(n/12))*3)}
+ else{
+  const pts=points(layout.value,n,st.seed), r=rng(st.seed+99);
+  pts.forEach((q,i)=>{const m=st.motifs[i%st.motifs.length], col=p[1+(i%(p.length-1))], rr=(r()*2-1)*rot, fn=MOTIFS[m], reach=s*1.1;
+   for(const dx of [-W,0,W])for(const dy of [-W,0,W]){const x=q[0]+dx,y=q[1]+dy;if(x>-reach&&x<W+reach&&y>-reach&&y<W+reach)body+=fn(x,y,s,col,rr,i,p)}});
+ }
+ return `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${W}" viewBox="0 0 ${W} ${W}"><rect width="${W}" height="${W}" fill="${p[0]}"/>${body}</svg>`;
+}
+let cur="";
+function render(){cur=build();const url="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(cur);preview.style.backgroundImage=`url("${url}")`;preview.style.backgroundSize=zoom.value+"px "+zoom.value+"px";
+ try{localStorage.setItem("pm-state",JSON.stringify({st,d:dens.value,s:size.value,r:rot_.value,l:layout.value}))}catch(e){}}
+function toPNG(px, tiles, name){
+ const img=new Image();img.onload=()=>{const c=document.createElement("canvas");c.width=c.height=px*tiles;const g=c.getContext("2d");for(let i=0;i<tiles;i++)for(let j=0;j<tiles;j++)g.drawImage(img,i*px,j*px,px,px);
+  c.toBlob(b=>{const a=document.createElement("a");a.href=URL.createObjectURL(b);a.download=name;a.click();setTimeout(()=>URL.revokeObjectURL(a.href),4000)},name.endsWith(".jpg")?"image/jpeg":"image/png",0.92)};
+ img.src="data:image/svg+xml;charset=utf-8,"+encodeURIComponent(cur.replace(`width="${W}" height="${W}"`,`width="${px}" height="${px}"`));
+}
+function dl(text,name){const a=document.createElement("a");a.href=URL.createObjectURL(new Blob([text],{type:"image/svg+xml"}));a.download=name;a.click()}
+const motifs=document.getElementById("motifs"), fills=document.getElementById("fills"), rot_=document.getElementById("rot");
+function chips(){
+ motifs.innerHTML="";Object.keys(MOTIFS).forEach(m=>{const b=document.createElement("button");b.type="button";b.className="chip";b.textContent=m;b.setAttribute("aria-pressed",!st.fill&&st.motifs.includes(m));
+  b.onclick=()=>{st.fill=null;if(st.motifs.includes(m)){if(st.motifs.length>1)st.motifs=st.motifs.filter(x=>x!==m)}else{st.motifs.push(m);if(st.motifs.length>3)st.motifs.shift()}chips();render()};motifs.appendChild(b)});
+ fills.innerHTML="";Object.keys(FILLS).forEach(m=>{const b=document.createElement("button");b.type="button";b.className="chip";b.textContent=m;b.setAttribute("aria-pressed",st.fill===m);b.onclick=()=>{st.fill=st.fill===m?null:m;chips();render()};fills.appendChild(b)});
+ const sw=document.getElementById("sw");sw.innerHTML="";
+ st.colors.forEach((c,i)=>{if(PRO){const inp=document.createElement("input");inp.type="color";inp.value=c;inp.title=i?"Color "+i:"Background";inp.oninput=()=>{st.colors[i]=inp.value;render()};sw.appendChild(inp)}else{const s=document.createElement("span");s.style.background=c;s.title=c;sw.appendChild(s)}});
+}
+Object.keys(PALETTES).forEach(k=>{const o=document.createElement("option");o.textContent=k;pal.appendChild(o)});
+pal.onchange=()=>{st.pal=pal.value;st.colors=PALETTES[pal.value].slice();chips();render()};
+[dens,size,rot_,layout].forEach(e=>e.oninput=render);zoom.oninput=()=>preview.style.backgroundSize=zoom.value+"px "+zoom.value+"px";
+shuffle.onclick=()=>{st.seed=Math.floor(Math.random()*1e6);render()};
+surprise.onclick=()=>{const ks=Object.keys(MOTIFS),r=Math.random;st.fill=null;st.motifs=[ks[Math.floor(r()*ks.length)]];if(r()<0.5)st.motifs.push(ks[Math.floor(r()*ks.length)]);st.motifs=[...new Set(st.motifs)];const pk=Object.keys(PALETTES);pal.value=pk[Math.floor(r()*pk.length)];st.colors=PALETTES[pal.value].slice();dens.value=8+Math.floor(r()*40);size.value=18+Math.floor(r()*40);layout.value=["scatter","halfdrop","grid"][Math.floor(r()*3)];st.seed=Math.floor(r()*1e6);chips();render()};
+const ex=document.getElementById("export"), ab=document.getElementById("about");
+if(PRO){
+ ex.innerHTML=`<h2 style="margin-top:0">Download</h2><button class="main" id="e1">PNG tile 1800 px</button><button class="main" id="e2">PNG tile 3600 px</button><button class="main" id="e3">12×12 in paper (300 dpi JPG)</button><button class="main" id="e4">SVG vector tile</button><p><small>Tiles repeat seamlessly. SVG opens in Illustrator, Inkscape, Affinity and Canva; drag it into Swatches to use it as a pattern fill.</small></p>`;
+ e1.onclick=()=>toPNG(1800,1,"pattern-tile-1800.png");e2.onclick=()=>toPNG(3600,1,"pattern-tile-3600.png");e3.onclick=()=>toPNG(1800,2,"digital-paper-12x12-300dpi.jpg");e4.onclick=()=>dl(cur,"pattern-tile.svg");
+ ab.innerHTML=`<h2 style="margin-top:0">Pro edition</h2><p>Thank you for buying the offline edition. It works without internet: keep this file and open it in any modern browser. Custom colors: click a swatch above. Patterns you create are yours to use in personal and commercial projects; please do not resell or share this HTML file itself.</p>`;
+}else{
+ ex.innerHTML=`<h2 style="margin-top:0">Download</h2><button class="main" id="e1">PNG tile 1200 px</button><p><small>Free for personal and commercial use of what you make. The <a href="https://sniiperr.gumroad.com/l/pattern-maker-pro">Pro offline edition</a> adds SVG vectors, 3600 px and 12×12 in 300 dpi paper, and your own colors.</small></p>`;
+ e1.onclick=()=>toPNG(1200,1,"pattern-tile-1200.png");
+ ab.innerHTML=`<h2 style="margin-top:0">Need finished patterns?</h2><p>Hand-checked packs with SVG, PNG tiles and 12×12 digital paper, commercial license included:</p><ul><li><a href="https://sniiperr.gumroad.com/l/boho-neutral-patterns">30 Boho Neutral Seamless Patterns</a> (terracotta, sage, rainbows, suns, daisies)</li><li><a href="https://sniiperr.gumroad.com/l/cozy-christmas-patterns">25 Cozy Christmas Seamless Patterns</a> · <a href="https://sniiperr.gumroad.com/l/cozy-christmas-patterns-free">3 free</a></li></ul><p><small>Check your own tiles for seams with the <a href="muster-check.html">seam checker</a>.</small></p>`;
+}
+try{const s=JSON.parse(localStorage.getItem("pm-state")||"null");if(s){Object.assign(st,s.st);dens.value=s.d;size.value=s.s;rot_.value=s.r;layout.value=s.l;if(PALETTES[st.pal])pal.value=st.pal;if(!PRO)st.colors=PALETTES[pal.value].slice()}}catch(e){}
+chips();render();
+</script></body></html>
