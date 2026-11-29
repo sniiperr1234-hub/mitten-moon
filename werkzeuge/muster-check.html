@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Nahtlos-Check für Muster</title>
+<meta name="description" content="Kostenloser Nahtlos-Check: Musterkachel hochladen, 3x3-Vorschau ansehen und Nahtfehler an den Kanten finden. Läuft komplett im Browser, nichts wird hochgeladen.">
+<style>
+:root{--bg:#fbf7f0;--ink:#22344a;--acc:#7e1a22;--card:#fff;--line:#e3d8c6}
+@media (prefers-color-scheme:dark){:root{--bg:#1d232b;--ink:#ebe4d8;--acc:#e8a0a0;--card:#262e38;--line:#3a4552}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+.wrap{max-width:960px;margin:0 auto;padding:16px}h1{color:var(--acc);margin:.2em 0}
+.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin:16px 0}
+canvas{max-width:100%;height:auto;border:1px solid var(--line);border-radius:8px;display:block}
+.row{display:flex;gap:16px;flex-wrap:wrap}.row>div{flex:1 1 280px}
+.score{font-size:1.3em;font-weight:700}.ok{color:#2f7d50}.warn{color:#b07a00}.bad{color:#b3262e}
+label.btn{display:inline-block;background:var(--acc);color:#fff;padding:10px 16px;border-radius:8px;cursor:pointer}
+input[type=file]{display:none}small{opacity:.8}a{color:var(--acc)}
+</style></head><body><div class="wrap">
+<h1>Nahtlos-Check für Muster</h1>
+<p>Lade eine Musterkachel (PNG/JPG) hoch. Das Werkzeug kachelt sie 3x3 und vergleicht die gegenüberliegenden Kanten
+Pixel für Pixel. So siehst du vor dem Druck oder Upload, ob der Rapport wirklich nahtlos ist.
+<strong>Alles läuft in deinem Browser, kein Bild verlässt deinen Rechner.</strong></p>
+<div class="box"><label class="btn">Kachel auswählen<input id="f" type="file" accept="image/*"></label>
+<small id="info"> noch keine Datei</small></div>
+<div class="box" id="erg" hidden>
+<p class="score" id="score"></p><p id="text"></p>
+<div class="row"><div><h3>3x3-Vorschau</h3><canvas id="tile"></canvas></div>
+<div><h3>Nahtstellen (rot = Abweichung)</h3><canvas id="seam"></canvas>
+<small>Links: rechte Kante gegen linke Kante. Unten: untere Kante gegen obere Kante. Je röter, desto stärker der Sprung.</small></div></div></div>
+<div class="box"><h2>Worauf achten?</h2><ul>
+<li><strong>Haarlinien:</strong> Aneinanderstoßende Flächen werden beim Rendern geglättet; an der Kachelkante entsteht eine helle Linie. Flächen als ein Pfad zeichnen.</li>
+<li><strong>Abgeschnittene Motive:</strong> Ein Motiv, das über die Kante ragt, muss auf der gegenüberliegenden Seite exakt weitergehen.</li>
+<li><strong>Auflösung:</strong> Für Stoff reichen meist 150 dpi (1800 px = 30,5 cm Rapport), für Digitalpapier 300 dpi.</li></ul>
+<p>Mehr dazu im Ratgeber <a href="../artikel/nahtlose-muster-verwenden.html">Nahtlose Muster richtig verwenden</a>.</p></div>
+<div class="box"><h2>Fertige, geprüfte Muster</h2>
+<p>25 nahtlose Weihnachtsmuster (SVG, PNG, 12x12-Digitalpapier, gewerbliche Lizenz):
+<a href="https://sniiperr.gumroad.com/l/cozy-christmas-patterns">ansehen (4,90 €)</a> ·
+<a href="https://sniiperr.gumroad.com/l/cozy-christmas-patterns-free">3 Muster gratis</a>.
+<small>Hinweis: Das ist unser eigenes Produkt.</small></p></div>
+</div>
+<script>
+const f=document.getElementById('f');
+f.addEventListener('change',()=>{const file=f.files[0];if(!file)return;const img=new Image();
+img.onload=()=>{check(img);URL.revokeObjectURL(img.src)};img.src=URL.createObjectURL(file);
+document.getElementById('info').textContent=' '+file.name;});
+function check(img){
+ const w=img.naturalWidth,h=img.naturalHeight,c=document.createElement('canvas');c.width=w;c.height=h;
+ const x=c.getContext('2d');x.drawImage(img,0,0);const d=x.getImageData(0,0,w,h).data;
+ const px=(i,j)=>{const k=(j*w+i)*4;return[d[k],d[k+1],d[k+2]]};
+ const diff=(a,b)=>(Math.abs(a[0]-b[0])+Math.abs(a[1]-b[1])+Math.abs(a[2]-b[2]))/3;
+ // Kantensprung: mittlerer Unterschied an der Naht im Vergleich zum stärksten Spalten-/Zeilenwechsel im Inneren
+ let eH=[],eV=[],colMax=0,rowMax=0;const avg=a=>a.reduce((s,v)=>s+v,0)/a.length;
+ for(let j=0;j<h;j++)eH.push(diff(px(w-1,j),px(0,j)));
+ for(let i=0;i<w;i++)eV.push(diff(px(i,h-1),px(i,0)));
+ const step=Math.max(1,Math.floor(Math.min(w,h)/600));
+ for(let i=0;i<w-1;i++){let m=0,k=0;for(let j=0;j<h;j+=step){m+=diff(px(i,j),px(i+1,j));k++}colMax=Math.max(colMax,m/k)}
+ for(let j=0;j<h-1;j++){let m=0,k=0;for(let i=0;i<w;i+=step){m+=diff(px(i,j),px(i,j+1));k++}rowMax=Math.max(rowMax,m/k)}
+ const ratio=Math.max(avg(eH)/(colMax+1),avg(eV)/(rowMax+1));
+ const s=document.getElementById('score'),t=document.getElementById('text');
+ if(ratio<=1.05){s.textContent='Sieht nahtlos aus';s.className='score ok';
+  t.textContent='Die Kanten springen nicht stärker als irgendeine Stelle im Inneren. Prüfe die 3x3-Vorschau trotzdem mit dem Auge.';}
+ else if(ratio<2){s.textContent='Kleine Abweichungen an der Naht';s.className='score warn';
+  t.textContent='Einige Stellen springen an der Kante. Oft sind das Haarlinien oder 1 Pixel Versatz. Rote Stellen rechts ansehen.';}
+ else{s.textContent='Nicht nahtlos';s.className='score bad';
+  t.textContent='Die gegenüberliegenden Kanten passen nicht zusammen. Beim Kacheln entsteht eine sichtbare Linie oder ein Bruch.';}
+ const sc=Math.min(1,600/(3*Math.max(w,h))),T=document.getElementById('tile');
+ T.width=Math.round(3*w*sc);T.height=Math.round(3*h*sc);const tx=T.getContext('2d');
+ for(let a=0;a<3;a++)for(let b=0;b<3;b++)tx.drawImage(img,a*w*sc,b*h*sc,w*sc,h*sc);
+ const S=document.getElementById('seam'),L=400;S.width=L+20;S.height=L+20;const sx=S.getContext('2d');
+ sx.fillStyle='#ccc';sx.fillRect(0,0,S.width,S.height);sx.drawImage(img,0,0,L,L);
+ for(let j=0;j<L;j++){const v=eH[Math.floor(j*h/L)];sx.fillStyle=`rgba(220,0,0,${Math.min(1,v/80)})`;sx.fillRect(L,j,20,1)}
+ for(let i=0;i<L;i++){const v=eV[Math.floor(i*w/L)];sx.fillStyle=`rgba(220,0,0,${Math.min(1,v/80)})`;sx.fillRect(i,L,1,20)}
+ document.getElementById('erg').hidden=false;}
+</script></body></html>
