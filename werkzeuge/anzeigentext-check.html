@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Anzeigentext-Check</title>
+<meta name="description" content="Kostenloser Zeichen-Check für Anzeigen- und Shoptexte: Google-Ads-Titel (30), Beschreibungen (90), Etsy-Titel (140), Meta-Description (155), Bluesky (300). Läuft komplett im Browser, nichts wird gespeichert oder hochgeladen.">
+<style>
+:root{--bg:#fbf7f0;--ink:#22344a;--acc:#7e1a22;--card:#fff;--line:#e3d8c6;--ok:#2d6a3e;--bad:#a3271f}
+@media (prefers-color-scheme:dark){:root{--bg:#1d232b;--ink:#ebe4d8;--acc:#e8a0a0;--card:#262e38;--line:#3a4552;--ok:#8fd19e;--bad:#f0a08f}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+main{max-width:760px;margin:0 auto;padding:24px 16px}
+h1{font-size:1.6rem;margin:.2em 0}a{color:var(--acc)}
+.card{background:var(--card);border:1px solid var(--line);border-radius:10px;padding:16px;margin:16px 0}
+label{font-weight:600;display:block;margin-bottom:6px}
+select,textarea{width:100%;font:inherit;padding:8px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--ink)}
+textarea{min-height:160px}
+table{width:100%;border-collapse:collapse;margin-top:12px;font-size:.95rem}
+td,th{text-align:left;padding:6px 4px;border-bottom:1px solid var(--line);vertical-align:top;word-break:break-word}
+.ok{color:var(--ok);font-weight:600}.bad{color:var(--bad);font-weight:600}
+small{opacity:.8}
+</style></head><body><main>
+<h1>Anzeigentext-Check</h1>
+<p>Jede Zeile wird einzeln gezählt. Wählen Sie, wofür der Text ist, und sehen Sie sofort, welche Zeile zu lang ist. Alles läuft in Ihrem Browser, nichts wird gespeichert.</p>
+<div class="card">
+<label for="art">Wofür ist der Text?</label>
+<select id="art">
+<option value="30">Google Ads – Anzeigentitel (max. 30 Zeichen)</option>
+<option value="90">Google Ads – Beschreibung (max. 90 Zeichen)</option>
+<option value="140">Etsy – Produkttitel (max. 140 Zeichen)</option>
+<option value="155">Meta-Description einer Webseite (ca. 155 Zeichen sichtbar)</option>
+<option value="300">Bluesky-Post (max. 300 Zeichen)</option>
+</select>
+<label for="txt" style="margin-top:12px">Ihre Texte (eine Variante pro Zeile)</label>
+<textarea id="txt" placeholder="Malerbetrieb in Kassel – Termin in 48 h&#10;Wände streichen ohne Dreck: Festpreis vorab"></textarea>
+<table><thead><tr><th>Zeile</th><th>Zeichen</th><th>Status</th></tr></thead><tbody id="out"></tbody></table>
+</div>
+<div class="card">
+<strong>Kein Platz für alles, was Sie sagen wollen?</strong>
+<p>Wir schreiben Anzeigen- und Shoptexte auf Deutsch und Englisch, passend auf die Zeichengrenzen. Die Texte entstehen KI-gestützt und werden vor der Lieferung von uns geprüft und angepasst.<br>
+<a href="https://sniiperr.gumroad.com/l/texte-paket-5">Text-Paket: 5 Texte für Shop oder Verein (DE + EN)</a></p>
+<small>Werkzeug von Mitten Moon Studio. Zeichengrenzen Stand Dezember 2026; Plattformen können sie ändern.</small>
+</div>
+</main>
+<script>
+const art=document.getElementById('art'),txt=document.getElementById('txt'),out=document.getElementById('out');
+function esc(s){return s.replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+function run(){const max=+art.value;out.innerHTML='';
+ txt.value.split('\n').forEach(l=>{if(!l.trim())return;const n=[...l].length;
+  const st=n>max?'<span class="bad">'+(n-max)+' zu lang</span>':'<span class="ok">passt (noch '+(max-n)+')</span>';
+  out.insertAdjacentHTML('beforeend','<tr><td>'+esc(l)+'</td><td>'+n+' / '+max+'</td><td>'+st+'</td></tr>')})}
+art.addEventListener('change',run);txt.addEventListener('input',run);
+</script>
+</body></html>

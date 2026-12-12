@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Steuertermine 2027 als Kalenderdatei</title>
+<meta name="description" content="Gratis-Generator: Umsatzsteuer-Voranmeldung und ESt-Vorauszahlungen 2027 als .ics-Datei für Google-, Apple- oder Outlook-Kalender. Läuft nur im Browser.">
+<style>
+:root{--bg:#fbfaf7;--fg:#1d1d1b;--mut:#5f5e5a;--line:#dedbd2;--acc:#2f6f5e;--box:#fff}
+@media (prefers-color-scheme:dark){:root{--bg:#171716;--fg:#eceae4;--mut:#a9a69d;--line:#3a3935;--acc:#7cc2ad;--box:#22221f}}
+body{margin:0;background:var(--bg);color:var(--fg);font:16px/1.55 system-ui,sans-serif}
+main{max-width:720px;margin:0 auto;padding:24px 16px 48px}
+h1{font-size:1.6rem;margin:.2em 0}
+.box{background:var(--box);border:1px solid var(--line);border-radius:10px;padding:16px;margin:16px 0}
+label{display:block;margin:.5em 0}
+button{background:var(--acc);color:var(--bg);border:0;border-radius:8px;padding:10px 16px;font-size:1rem;cursor:pointer}
+table{width:100%;border-collapse:collapse;font-size:.95rem}
+td,th{border-bottom:1px solid var(--line);padding:6px 4px;text-align:left}
+small,.mut{color:var(--mut)}
+a{color:var(--acc)}
+</style>
+</head>
+<body>
+<main>
+<h1>Steuertermine 2027 in deinen Kalender</h1>
+<p class="mut">Für Selbstständige und Freelancer in Deutschland: Abgabe- und Zahltermine der Umsatzsteuer-Voranmeldung und der Einkommensteuer-Vorauszahlungen 2027 als Kalenderdatei (.ics). Alles läuft nur in deinem Browser, nichts wird gespeichert oder gesendet.</p>
+
+<div class="box">
+<strong>Umsatzsteuer-Voranmeldung</strong>
+<label><input type="radio" name="ust" value="monat"> monatlich</label>
+<label><input type="radio" name="ust" value="quartal" checked> vierteljährlich</label>
+<label><input type="radio" name="ust" value="keine"> keine (z. B. Kleinunternehmer)</label>
+<label><input type="checkbox" id="dfv"> Dauerfristverlängerung (Termin einen Monat später)</label>
+<strong>Einkommensteuer</strong>
+<label><input type="checkbox" id="est" checked> ESt-Vorauszahlungen (10.3., 10.6., 10.9., 10.12.)</label>
+<label>Erinnerung <select id="vor"><option value="3">3 Tage vorher</option><option value="7" selected>7 Tage vorher</option><option value="0">keine</option></select></label>
+<p><button id="los">Termine anzeigen und .ics herunterladen</button></p>
+</div>
+
+<div id="out"></div>
+
+<div class="box">
+<small>Regel: Fällig ist jeweils der 10. Fällt er auf Samstag oder Sonntag, verschiebt sich der Termin auf den nächsten Werktag (§ 108 Abs. 3 AO; bundesweite Feiertage fallen 2027 nicht auf einen 10.). Die Schonfrist von 3 Tagen gilt nur für Überweisungen, nicht für die Abgabe. Ob du monatlich, vierteljährlich oder gar keine Voranmeldung abgeben musst und ob du Vorauszahlungen leistest, steht in deinem Bescheid bzw. Schreiben des Finanzamts. Keine Steuerberatung; Termine ohne Gewähr. Erstellt von Mitten Moon Studio mit KI-Unterstützung.</small>
+</div>
+
+<div class="box">
+<strong>Werbung (eigenes Produkt):</strong> Das <a href="https://sniiperr.gumroad.com">Freelancer-Finanz-Cockpit 2027 (Excel, 12 €)</a> rechnet EÜR, Umsatzsteuer, Steuer-Rücklage und Kleinunternehmer-Grenze automatisch mit.
+Passend dazu gratis: <a href="kleinunternehmer-check.html">Kleinunternehmer-Check 2027</a>.
+</div>
+</main>
+<script>
+const J=2027;
+function zehnter(jahr,monat){ // monat 1-12
+  const d=new Date(Date.UTC(jahr,monat-1,10));
+  while(d.getUTCDay()===0||d.getUTCDay()===6) d.setUTCDate(d.getUTCDate()+1);
+  return d;
+}
+function fmt(d){return d.toISOString().slice(0,10).replace(/-/g,'');}
+function de(d){return d.toLocaleDateString('de-DE',{weekday:'short',day:'2-digit',month:'2-digit',year:'numeric',timeZone:'UTC'});}
+const MON=['Januar','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+function termine(){
+  const ust=document.querySelector('input[name=ust]:checked').value;
+  const dfv=document.getElementById('dfv').checked?1:0;
+  const t=[];
+  if(ust==='monat'){
+    for(let m=1;m<=12;m++){ // Zeitraum m, faellig im Folgemonat (+dfv)
+      const f=m+1+dfv, jj=J+Math.floor((f-1)/12), mm=((f-1)%12)+1;
+      t.push({d:zehnter(jj,mm),txt:'USt-Voranmeldung + Zahlung für '+MON[m-1]+' '+J});
+    }
+  } else if(ust==='quartal'){
+    for(let q=1;q<=4;q++){
+      const f=q*3+1+dfv, jj=J+Math.floor((f-1)/12), mm=((f-1)%12)+1;
+      t.push({d:zehnter(jj,mm),txt:'USt-Voranmeldung + Zahlung für Q'+q+' '+J});
+    }
+  }
+  if(ust!=='keine'&&dfv){t.push({d:zehnter(J,ust==='monat'?2:4),txt:'Antrag Dauerfristverlängerung'+(ust==='monat'?' + Sondervorauszahlung (1/11 des Vorjahres-USt)':'')+' für '+J});}
+  if(document.getElementById('est').checked){[3,6,9,12].forEach(m=>t.push({d:zehnter(J,m),txt:'Einkommensteuer-Vorauszahlung Q'+(m/3)+' '+J}));}
+  return t.sort((a,b)=>a.d-b.d);
+}
+function ics(t){
+  const vor=+document.getElementById('vor').value;
+  const now=new Date().toISOString().replace(/[-:]/g,'').slice(0,15)+'Z';
+  let s='BEGIN:VCALENDAR\r\nVERSION:2.0\r\nPRODID:-//Mitten Moon Studio//Steuertermine 2027//DE\r\nCALSCALE:GREGORIAN\r\n';
+  t.forEach((e,i)=>{
+    const end=new Date(e.d);end.setUTCDate(end.getUTCDate()+1);
+    s+='BEGIN:VEVENT\r\nUID:steuer2027-'+i+'-'+fmt(e.d)+'@mittenmoon\r\nDTSTAMP:'+now+'\r\nDTSTART;VALUE=DATE:'+fmt(e.d)+'\r\nDTEND;VALUE=DATE:'+fmt(end)+'\r\nSUMMARY:'+e.txt+'\r\n';
+    if(vor) s+='BEGIN:VALARM\r\nACTION:DISPLAY\r\nDESCRIPTION:'+e.txt+'\r\nTRIGGER:-P'+vor+'D\r\nEND:VALARM\r\n';
+    s+='END:VEVENT\r\n';
+  });
+  return s+'END:VCALENDAR\r\n';
+}
+document.getElementById('los').onclick=()=>{
+  const t=termine();
+  const out=document.getElementById('out');
+  if(!t.length){out.innerHTML='<div class="box">Keine Termine gewählt.</div>';return;}
+  out.innerHTML='<div class="box"><table><tr><th>Datum</th><th>Termin</th></tr>'+t.map(e=>'<tr><td>'+de(e.d)+'</td><td>'+e.txt+'</td></tr>').join('')+'</table></div>';
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([ics(t)],{type:'text/calendar'}));
+  a.download='steuertermine-2027.ics';document.body.appendChild(a);a.click();a.remove();
+};
+</script>
+</body>
+</html>

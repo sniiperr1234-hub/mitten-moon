@@ -1,0 +1,75 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Kleinunternehmer-Check 2027</title>
+<meta name="description" content="Kostenloser Kleinunternehmer-Check 2027: Vorjahresumsatz und erwarteten Umsatz eingeben und sehen, ob die Kleinunternehmerregelung (§ 19 UStG, 25.000 / 100.000 EUR) gilt und wie viel Luft bis zur Grenze bleibt. Läuft komplett im Browser.">
+<style>
+:root{--bg:#fbf7f0;--ink:#22344a;--acc:#7e1a22;--card:#fff;--line:#e3d8c6;--ok:#2f7d50;--warn:#b07a00;--bad:#b3262e}
+@media (prefers-color-scheme:dark){:root{--bg:#1d232b;--ink:#ebe4d8;--acc:#e8a0a0;--card:#262e38;--line:#3a4552;--ok:#7fd1a0;--warn:#f0c060;--bad:#f08a8a}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+.wrap{max-width:760px;margin:0 auto;padding:16px}h1{color:var(--acc);margin:.2em 0}
+.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin:16px 0}
+label{display:block;font-weight:600;margin:12px 0 4px}
+input[type=number]{width:100%;padding:10px;font-size:1.05em;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+.chk{display:flex;gap:8px;align-items:center;margin-top:12px;font-weight:400}
+.res{font-size:1.25em;font-weight:700;margin:.3em 0}.ok{color:var(--ok)}.warn{color:var(--warn)}.bad{color:var(--bad)}
+.bar{height:14px;background:var(--line);border-radius:7px;overflow:hidden;margin:6px 0 2px}.bar>div{height:100%;background:var(--acc);width:0}
+small{opacity:.8}a{color:var(--acc)}ul{padding-left:20px}
+</style></head><body><div class="wrap">
+<h1>Kleinunternehmer-Check 2027</h1>
+<p>Gilt für dich 2027 die Kleinunternehmerregelung nach § 19 UStG? Zwei Zahlen eingeben – das Ergebnis erscheint sofort. Alles wird nur in deinem Browser gerechnet, nichts wird gespeichert oder gesendet.</p>
+
+<div class="box">
+<label for="vj">Gesamtumsatz 2026 (Vorjahr), netto in EUR</label>
+<input id="vj" type="number" min="0" step="100" inputmode="decimal" placeholder="z. B. 21000">
+<label class="chk"><input id="neu" type="checkbox"> Ich gründe 2027 (kein Umsatz im Vorjahr)</label>
+<label for="lj">Erwarteter Gesamtumsatz 2027, netto in EUR</label>
+<input id="lj" type="number" min="0" step="100" inputmode="decimal" placeholder="z. B. 38000">
+</div>
+
+<div class="box" id="out" aria-live="polite"><p>Bitte Umsätze eingeben.</p></div>
+
+<div class="box">
+<h2>So rechnet der Check</h2>
+<ul>
+<li><b>Vorjahr:</b> Gesamtumsatz 2026 höchstens 25.000 EUR (netto).</li>
+<li><b>Laufendes Jahr:</b> 2027 höchstens 100.000 EUR. Wer die Grenze im Laufe des Jahres überschreitet, ist <b>ab dem Umsatz, mit dem sie überschritten wird</b>, umsatzsteuerpflichtig – nicht erst im Folgejahr.</li>
+<li><b>Gründung 2027:</b> Im Gründungsjahr gilt die 25.000-EUR-Grenze für das laufende Jahr; wer sie überschreitet, ist ab diesem Umsatz regelbesteuert.</li>
+<li>Stand der Regeln: § 19 UStG in der Fassung ab 1.1.2025 (Wachstumschancengesetz). Sollte sich bis 2027 etwas ändern, passe ich den Rechner an.</li>
+</ul>
+<p><small>Hinweis: Dieser Rechner ist eine vereinfachte Orientierung und keine Steuerberatung. Sonderfälle (z. B. steuerfreie Umsätze, Verkauf von Anlagevermögen, mehrere Betriebe, Ausland) bitte mit Steuerberatung oder Finanzamt klären. Seite und Texte sind mit KI-Unterstützung erstellt und von Mitten Moon Studio geprüft.</small></p>
+</div>
+
+<div class="box">
+<p><b>Werbung (eigenes Produkt):</b> Das <a href="https://sniiperr.gumroad.com" rel="noopener">Freelancer-Finanz-Cockpit 2027</a> (Excel, 12 EUR) rechnet diesen Check jeden Monat automatisch mit – zusammen mit EÜR, Umsatzsteuer und Steuer-Rücklage.</p>
+<p><small><a href="../">Mitten Moon Studio – Startseite und Impressum</a></small></p>
+</div>
+
+<script>
+const fmt=n=>n.toLocaleString('de-DE',{maximumFractionDigits:0})+' EUR';
+const $=id=>document.getElementById(id);
+function bar(v,max){const p=Math.max(0,Math.min(100,v/max*100));return '<div class="bar"><div style="width:'+p+'%"></div></div><small>'+fmt(v)+' von '+fmt(max)+'</small>';}
+function calc(){
+  const neu=$('neu').checked; $('vj').disabled=neu;
+  const vjRaw=$('vj').value, ljRaw=$('lj').value;
+  const vj=neu?0:parseFloat(vjRaw), lj=parseFloat(ljRaw);
+  const out=$('out');
+  if((!neu&&vjRaw==='')||ljRaw===''||isNaN(lj)||(!neu&&isNaN(vj))||lj<0||vj<0){out.innerHTML='<p>Bitte Umsätze eingeben.</p>';return;}
+  let h='';
+  if(neu){
+    if(lj<=25000){h+='<p class="res ok">Kleinunternehmer im Gründungsjahr möglich.</p><p>Noch '+fmt(25000-lj)+' Luft bis zur 25.000-EUR-Grenze.</p>';}
+    else{h+='<p class="res bad">Grenze im Gründungsjahr überschritten.</p><p>Ab dem Umsatz, mit dem 25.000 EUR überschritten werden, gilt die Regelbesteuerung (Umsatzsteuer ausweisen).</p>';}
+    h+=bar(lj,25000);
+  }else if(vj>25000){
+    h+='<p class="res bad">Keine Kleinunternehmerregelung 2027.</p><p>Der Vorjahresumsatz liegt '+fmt(vj-25000)+' über 25.000 EUR. 2027 gilt die Regelbesteuerung – Rechnungen mit Umsatzsteuer.</p>'+bar(vj,25000);
+  }else if(lj>100000){
+    h+='<p class="res bad">Kleinunternehmer nur bis zur 100.000-EUR-Grenze.</p><p>Ab dem Umsatz, mit dem 2027 die 100.000 EUR überschritten werden, sofort Regelbesteuerung.</p>'+bar(lj,100000);
+  }else{
+    h+='<p class="res ok">Kleinunternehmerregelung 2027 möglich.</p><p>Vorjahr: noch '+fmt(25000-vj)+' unter 25.000 EUR. 2027: noch '+fmt(100000-lj)+' Luft bis 100.000 EUR.</p>'+bar(vj,25000)+bar(lj,100000);
+    if(lj>25000)h+='<p class="warn"><b>Achtung für 2028:</b> Mit '+fmt(lj)+' Umsatz 2027 liegst du über 25.000 EUR – 2028 bist du dann voraussichtlich kein Kleinunternehmer mehr. Jetzt Preise mit Umsatzsteuer planen.</p>';
+    else if(lj>22000)h+='<p class="warn">Knapp: Bleibt 2027 unter 25.000 EUR, gilt die Regelung auch 2028 noch. Umsatz im Blick behalten.</p>';
+  }
+  out.innerHTML=h;
+}
+['vj','lj','neu'].forEach(id=>$(id).addEventListener('input',calc));
+</script>
+</div></body></html>
