@@ -1,0 +1,99 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Einladung zur Mitgliederversammlung</title>
+<meta name="description" content="Kostenloser Generator: Einladung zur Mitgliederversammlung mit Tagesordnung und Fristen-Check erstellen. Läuft komplett im Browser, keine Daten werden gesendet. Keine Rechtsberatung.">
+<style>
+:root{--bg:#fbf7f0;--ink:#22344a;--acc:#7e1a22;--card:#fff;--line:#e3d8c6}
+@media (prefers-color-scheme:dark){:root{--bg:#1d232b;--ink:#ebe4d8;--acc:#e8a0a0;--card:#262e38;--line:#3a4552}}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 system-ui,sans-serif}
+.wrap{max-width:960px;margin:0 auto;padding:16px}h1{color:var(--acc);margin:.2em 0}
+.box{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px;margin:16px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:12px}
+label{display:block;font-weight:600;font-size:.95em}input,select,textarea{width:100%;font:inherit;padding:8px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink)}
+textarea{min-height:150px}#out{min-height:420px;font-family:ui-monospace,monospace;font-size:.92em}
+button{background:var(--acc);color:#fff;border:0;padding:10px 16px;border-radius:8px;cursor:pointer;font:inherit;margin:4px 4px 4px 0}
+.ok{color:#2f7d50;font-weight:700}.bad{color:#b3262e;font-weight:700}small{opacity:.8}a{color:var(--acc)}
+@media print{.noprint{display:none}#out{border:0}}
+</style></head><body><div class="wrap">
+<p class="noprint"><a href="../">← Mitten Moon Studio</a></p>
+<h1>Einladung zur Mitgliederversammlung</h1>
+<p>Formular ausfüllen, Text kopieren, fertig. Der Generator prüft nebenbei, ob die Ladungsfrist aus deiner Satzung eingehalten ist.
+<strong>Alles läuft in deinem Browser, keine Eingabe verlässt deinen Rechner.</strong></p>
+<p><small><strong>Keine Rechtsberatung.</strong> Maßgeblich sind immer eure Satzung und das Vereinsrecht (§§ 32 ff. BGB). Der Mustertext wurde mit KI-Unterstützung erstellt und von uns geprüft; bitte vor dem Versand selbst gegenlesen.</small></p>
+
+<div class="box noprint"><div class="grid">
+<div><label for="verein">Name des Vereins</label><input id="verein" value="Musterverein e. V."></div>
+<div><label for="art">Art der Versammlung</label><select id="art"><option>ordentliche</option><option>außerordentliche</option></select></div>
+<div><label for="datum">Datum der Versammlung</label><input id="datum" type="date"></div>
+<div><label for="zeit">Beginn (Uhrzeit)</label><input id="zeit" type="time" value="19:00"></div>
+<div><label for="ort">Ort (oder Online-Link-Hinweis)</label><input id="ort" value="Vereinsheim, Hauptstraße 1, 12345 Musterstadt"></div>
+<div><label for="versand">Versand der Einladung am</label><input id="versand" type="date"></div>
+<div><label for="frist">Ladungsfrist laut Satzung (Tage)</label><input id="frist" type="number" min="0" value="14"></div>
+<div><label for="antrag">Anträge bis spätestens (Tage vor der Versammlung)</label><input id="antrag" type="number" min="0" value="7"></div>
+<div><label for="weg">Anträge schriftlich an</label><input id="weg" value="den Vorstand (vorstand@musterverein.de)"></div>
+<div><label for="name">Unterzeichnet von</label><input id="name" value="Erika Mustermann"></div>
+<div><label for="amt">Funktion</label><input id="amt" value="1. Vorsitzende"></div>
+<div><label for="anrede">Anrede</label><select id="anrede"><option value="Liebe Mitglieder,">Liebe Mitglieder, (du/ihr)</option><option value="Sehr geehrte Mitglieder,">Sehr geehrte Mitglieder, (Sie)</option></select></div>
+</div>
+<p><label for="top">Tagesordnung (ein Punkt pro Zeile; Nummern kommen automatisch)</label>
+<textarea id="top">Begrüßung und Feststellung der ordnungsgemäßen Einberufung und Beschlussfähigkeit
+Genehmigung der Tagesordnung
+Bericht des Vorstands
+Kassenbericht
+Bericht der Kassenprüfer
+Entlastung des Vorstands
+Wahlen (Vorstand und Kassenprüfer)
+Anträge
+Verschiedenes</textarea></p>
+<label><input type="checkbox" id="satzung" style="width:auto"> Satzungsänderung steht auf der Tagesordnung (Wortlaut muss meist beiliegen)</label>
+</div>
+
+<div class="box"><p id="check" aria-live="polite"></p>
+<label for="out">Dein Einladungstext</label><textarea id="out" readonly></textarea>
+<div class="noprint"><button id="copy">Text kopieren</button><button id="dl">Als .txt speichern</button><button onclick="print()">Drucken / PDF</button></div></div>
+
+<div class="box noprint"><h2>Mehr als nur die Einladung?</h2>
+<p>Das Paket <a href="https://sniiperr.gumroad.com/l/mitgliederversammlung-2027"><strong>Mitgliederversammlung 2027</strong></a> (7,90 EUR, PDF + Word) enthält den kompletten Ablauf: Zeitplan, Einladung, Jahresbericht des Vorstands, Kassenbericht-Begleittext, Wahl-Skript für die Versammlungsleitung, Protokollvorlage, Dankesrede und Rundmail danach.</p>
+<p><small>Werbung in eigener Sache: Der Generator ist kostenlos, das Paket ist unser Produkt.</small></p></div>
+
+<div class="box noprint"><h2>Häufige Stolpersteine</h2><ul>
+<li><strong>Frist falsch gezählt:</strong> Viele Satzungen zählen ab Zugang, nicht ab Versand. Plane zwei, drei Tage Puffer ein.</li>
+<li><strong>Tagesordnung zu vage:</strong> Über Punkte, die nicht angekündigt waren, darf die Versammlung meist nicht wirksam beschließen. „Verschiedenes“ trägt keine Beschlüsse.</li>
+<li><strong>Satzungsänderung ohne Wortlaut:</strong> Den geplanten neuen Text mitschicken oder genau benennen.</li>
+<li><strong>Form:</strong> Prüft, ob eure Satzung E-Mail erlaubt oder Brief bzw. Vereinszeitung verlangt.</li></ul></div>
+<p><small>Mitten Moon Studio · <a href="../">Startseite &amp; Impressum</a></small></p>
+</div>
+<script>
+const $=id=>document.getElementById(id);
+const heute=new Date(),d2=new Date(heute.getTime()+28*864e5);
+const iso=d=>d.toISOString().slice(0,10);
+$('versand').value=iso(heute);$('datum').value=iso(d2);
+const de=s=>{if(!s)return'[Datum]';const[y,m,d]=s.split('-');return`${d}.${m}.${y}`};
+const tage=['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'];
+function render(){
+ const v=$('verein').value.trim()||'[Verein]',art=$('art').value,dat=$('datum').value,ver=$('versand').value;
+ const frist=+$('frist').value||0,antr=+$('antrag').value||0;
+ const tops=$('top').value.split('\n').map(s=>s.trim()).filter(Boolean);
+ if($('satzung').checked&&!tops.some(t=>/satzung/i.test(t)))tops.splice(Math.max(tops.length-2,0),0,'Änderung der Satzung (Wortlaut siehe Anlage)');
+ let wt='';if(dat){const x=new Date(dat+'T12:00');wt=tage[x.getDay()]+', '}
+ let antragBis='[Datum]';if(dat){const x=new Date(dat+'T12:00');x.setDate(x.getDate()-antr);antragBis=de(iso(x))}
+ const t=[`Einladung zur ${art}n Mitgliederversammlung des ${v}`,'',$('anrede').value,'',
+ `hiermit laden wir euch herzlich zur ${art}n Mitgliederversammlung ein:`.replace('euch',$('anrede').value.startsWith('Sehr')?'Sie':'euch'),'',
+ `Termin: ${wt}${de(dat)}, Beginn ${$('zeit').value||'[Uhrzeit]'} Uhr`,`Ort: ${$('ort').value||'[Ort]'}`,'','Tagesordnung:',
+ ...tops.map((s,i)=>`TOP ${i+1}: ${s}`),'',
+ `Anträge zur Tagesordnung sind bis spätestens ${antragBis} schriftlich an ${$('weg').value||'den Vorstand'} zu richten.`,
+ ...($('satzung').checked?['','Der Wortlaut der vorgeschlagenen Satzungsänderung liegt dieser Einladung bei.']:[]),'',
+ $('anrede').value.startsWith('Sehr')?'Wir freuen uns auf Ihre Teilnahme.':'Wir freuen uns auf euch!','',
+ 'Mit freundlichen Grüßen','',$('name').value,`${$('amt').value}, ${v}`,'',`Ausgestellt am ${de(ver)}`];
+ $('out').value=t.join('\n');
+ const c=$('check');
+ if(dat&&ver){const diff=Math.round((new Date(dat)-new Date(ver))/864e5);
+  if(diff>=frist+3){c.className='ok';c.textContent=`Frist ok: ${diff} Tage zwischen Versand und Versammlung (Satzung: ${frist} Tage, plus Puffer).`}
+  else if(diff>=frist){c.className='bad';c.textContent=`Knapp: ${diff} Tage bei ${frist} Tagen Frist. Zählt eure Satzung ab Zugang, reicht das evtl. nicht – lieber früher versenden.`}
+  else{c.className='bad';c.textContent=`Frist verfehlt: nur ${diff} Tage, eure Satzung verlangt ${frist}. Versammlung verschieben oder früher einladen.`}}
+}
+document.querySelectorAll('input,select,textarea').forEach(e=>e.addEventListener('input',render));
+$('copy').onclick=()=>{navigator.clipboard.writeText($('out').value).then(()=>{$('copy').textContent='Kopiert ✓'})};
+$('dl').onclick=()=>{const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([$('out').value],{type:'text/plain'}));a.download='einladung-mitgliederversammlung.txt';a.click()};
+render();
+</script></body></html>
