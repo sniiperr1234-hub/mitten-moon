@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="de"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>JHV-Protokoll-Check – Checkliste zum Abhaken | Mitten Moon Studio</title>
+<meta name="description" content="Kostenlose Checkliste: Enthält Ihr Protokoll der Jahreshauptversammlung alle üblichen Angaben? Abhaken, fehlende Punkte sehen, Liste kopieren.">
+<style>
+body{font-family:system-ui,-apple-system,Segoe UI,Roboto,sans-serif;max-width:760px;margin:0 auto;padding:1.2rem;line-height:1.5;color:#1d2433;background:#fbfaf7}
+h1{font-size:1.6rem;margin:.2rem 0}.hinweis{font-size:.9rem;color:#555}
+fieldset{border:1px solid #ddd;border-radius:10px;margin:1rem 0;padding:.6rem 1rem;background:#fff}
+legend{font-weight:700;padding:0 .4rem}label{display:block;padding:.25rem 0;cursor:pointer}
+input{transform:scale(1.2);margin-right:.5rem}
+#stand{position:sticky;top:0;background:#1d2433;color:#fff;padding:.6rem 1rem;border-radius:10px;font-weight:600}
+#fehlt{white-space:pre-wrap;background:#fff3e0;border-radius:10px;padding:.8rem;display:none}
+button{background:#c0392b;color:#fff;border:0;border-radius:8px;padding:.6rem 1rem;font-size:1rem;cursor:pointer;margin:.3rem .3rem .3rem 0}
+.cta{background:#fff;border:2px solid #c0392b;border-radius:12px;padding:1rem;margin:1.5rem 0}
+.cta a{color:#c0392b;font-weight:700}
+</style></head><body>
+<p><a href="../index.html">← Mitten Moon Studio</a></p>
+<h1>JHV-Protokoll-Check</h1>
+<p>Protokoll der Jahreshauptversammlung fertig? Haken Sie ab, was drinsteht. Am Ende sehen Sie, welche üblichen Angaben noch fehlen – und können die Liste kopieren. Alles läuft nur in Ihrem Browser, nichts wird gespeichert oder gesendet.</p>
+<p class="hinweis">Maßgeblich sind Ihre Vereinssatzung und ggf. die Vorgaben Ihres Registergerichts. Diese Liste ist eine Gedächtnisstütze, keine Rechtsberatung.</p>
+<div id="stand">0 von 0 Punkten abgehakt</div>
+<form id="liste"></form>
+<button type="button" id="zeigen">Fehlende Punkte anzeigen</button>
+<button type="button" id="kopieren">Liste kopieren</button>
+<div id="fehlt"></div>
+<div class="cta"><strong>Keine Zeit für den Feinschliff?</strong><br>
+Wir lesen Ihr JHV-Protokoll Korrektur: Rechtschreibung, Namen, Zahlen und Abstimmungsergebnisse auf Stimmigkeit – plus eine Liste fehlender Standardangaben. Bis 3 Seiten, Lieferung in 48 Stunden, 15 €.<br>
+<a href="https://sniiperr.gumroad.com/l/jhv-protokoll-korrektorat">→ JHV-Protokoll-Korrektorat bestellen</a></div>
+<script>
+const G={"Kopf":["Vollständiger Vereinsname (wie im Vereinsregister) und ggf. Registernummer","Art der Versammlung (ordentliche Jahreshauptversammlung / Mitgliederversammlung)","Datum, Ort, Beginn und Ende der Versammlung","Name der Versammlungsleitung","Name der protokollführenden Person"],
+"Formalien":["Feststellung der satzungsgemäßen Einladung (Form und Frist)","Zahl der anwesenden stimmberechtigten Mitglieder (ggf. Anwesenheitsliste als Anlage)","Feststellung der Beschlussfähigkeit","Tagesordnung – wie eingeladen bzw. mit beschlossenen Änderungen","Genehmigung des letzten Protokolls (falls in der Satzung vorgesehen)"],
+"Berichte und Entlastung":["Berichte (Vorstand, Kasse) mit kurzer Zusammenfassung","Bericht der Kassenprüfung","Antrag auf Entlastung und Abstimmungsergebnis"],
+"Beschlüsse und Wahlen":["Anträge im genauen Wortlaut","Abstimmungsergebnis je Beschluss: Ja / Nein / Enthaltungen","Art der Abstimmung (offen / geheim), wenn die Satzung es verlangt","Wahlen: gewählte Person, Amt, Stimmenzahl","Annahme der Wahl durch die gewählte Person (ggf. schriftliche Erklärung bei Abwesenheit)","Satzungsänderungen: geänderte Paragraphen im vollen neuen Wortlaut"],
+"Abschluss":["Verschiedenes / Termine kurz festgehalten","Namen einheitlich und richtig geschrieben, Zahlen stimmen überein","Unterschriften laut Satzung (meist Versammlungsleitung und protokollführende Person)"]};
+const f=document.getElementById('liste');let n=0;
+for(const [k,v] of Object.entries(G)){const fs=document.createElement('fieldset');fs.innerHTML='<legend>'+k+'</legend>';
+v.forEach(t=>{const l=document.createElement('label');const c=document.createElement('input');c.type='checkbox';c.dataset.t=t;l.append(c,t);fs.append(l);n++});f.append(fs)}
+const stand=document.getElementById('stand');const box=()=>[...f.querySelectorAll('input')];
+function upd(){const a=box().filter(c=>c.checked).length;stand.textContent=a+' von '+n+' Punkten abgehakt'+(a===n?' – vollständig!':'')}
+f.addEventListener('change',upd);upd();
+function fehlt(){return box().filter(c=>!c.checked).map(c=>'☐ '+c.dataset.t).join('\n')}
+document.getElementById('zeigen').onclick=()=>{const d=document.getElementById('fehlt');d.style.display='block';d.textContent=fehlt()||'Alle Punkte abgehakt.'};
+document.getElementById('kopieren').onclick=()=>{const t='JHV-Protokoll-Check\n'+box().map(c=>(c.checked?'☑ ':'☐ ')+c.dataset.t).join('\n');navigator.clipboard.writeText(t).then(()=>alert('Liste kopiert.'))};
+</script>
+</body></html>
